@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📘 Leaut • Gestão de Notas</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 30% 10%, #1f1b3a, #0d0b1a);
+      padding: 1.5rem;
+    }
+
+    .glass-card {
+      max-width: 1000px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(14px) saturate(180%);
+      -webkit-backdrop-filter: blur(14px) saturate(180%);
+      border-radius: 3.5rem 3.5rem 3rem 3rem;
+      padding: 2.8rem 2.5rem;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: transform 0.3s ease, box-shadow 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-4px) scale(1.005);
+      box-shadow: 0 40px 80px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 215, 215, 0.15) inset;
+    }
+
+    #particles-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      border-radius: inherit;
+    }
+
+    .content {
+      position: relative;
+      z-index: 2;
+      color: #f2edff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #ffe6b0, #ffb3d9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .logo i {
+      font-size: 2.2rem;
+      -webkit-text-fill-color: initial;
+      color: #ffdbb5;
+      filter: drop-shadow(0 0 8px #f7b8b8);
+    }
+
+    .badge {
+      background: rgba(255, 215, 215, 0.12);
+      padding: 0.5rem 1.4rem;
+      border-radius: 60px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(4px);
+      color: #e5d9ff;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      transition: all 0.25s;
+      cursor: default;
+    }
+
+    .badge i {
+      color: #facf9a;
+      font-size: 0.9rem;
+    }
+
+    .badge:hover {
+      background: rgba(255, 215, 215, 0.2);
+      border-color: rgba(255, 200, 150, 0.3);
+    }
+
+    .hero h1 {
+      font-size: 2.6rem;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 0.25rem;
+      background: linear-gradient(135deg, #ffffff 20%, #e5c7ff 60%, #ffc8d6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      font-size: 1rem;
+      opacity: 0.7;
+      margin-bottom: 1.5rem;
+      font-weight: 300;
+      color: #d9d0f0;
+    }
+
+    /* ─── NAVEGAÇÃO ─── */
+    .nav-pages {
+      display: flex;
+      gap: 0.8rem;
+      margin-bottom: 1.8rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 0.8rem;
+    }
+
+    .btn-page {
+      background: transparent;
+      border: none;
+      color: #b0a5d0;
+      padding: 0.6rem 2rem;
+      border-radius: 60px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      border: 1px solid transparent;
+    }
+
+    .btn-page:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: #f0ecff;
+    }
+
+    .btn-page.active {
+      background: rgba(255, 215, 190, 0.10);
+      border-color: rgba(255, 215, 190, 0.15);
+      color: #f5eaff;
+      box-shadow: 0 0 20px rgba(255, 200, 150, 0.05);
+    }
+
+    .btn-page i {
+      font-size: 0.9rem;
+    }
+
+    .counter {
+      font-size: 0.75rem;
+      opacity: 0.5;
+      margin-left: 0.3rem;
+    }
+
+    /* ─── PÁGINAS ─── */
+    .page {
+      display: none;
+      animation: fadePage 0.3s ease;
+    }
+
+    .page.active-page {
+      display: block;
+    }
+
+    @keyframes fadePage {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── INDICADOR DE PÁGINA ─── */
+    .page-indicator {
+      text-align: center;
+      font-size: 0.8rem;
+      opacity: 0.3;
+      margin-bottom: 1rem;
+      letter-spacing: 1px;
+      color: #b5aad0;
+    }
+
+    .page-indicator i {
+      margin: 0 6px;
+    }
+
+    /* ─── FORMULÁRIO (Página 1) ─── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem 1.2rem;
+      background: rgba(255, 255, 255, 0.02);
+      padding: 1.5rem 1.2rem;
+      border-radius: 2.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(4px);
+      margin-bottom: 1.8rem;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .input-group label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      opacity: 0.6;
+      font-weight: 500;
+      color: #d4c7f0;
+    }
+
+    .input-group input {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 2rem;
+      padding: 0.7rem 1.2rem;
+      font-size: 0.95rem;
+      color: #f0ecff;
+      transition: all 0.2s;
+      outline: none;
+      width: 100%;
+    }
+
+    .input-group input:focus {
+      border-color: #ffcaa5;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 0 3px rgba(255, 200, 150, 0.1);
+    }
+
+    .input-group input::placeholder {
+      color: rgba(255, 255, 255, 0.2);
+      font-weight: 300;
+    }
+
+    .btn-cadastrar {
+      background: rgba(255, 215, 190, 0.10);
+      border: 1px solid rgba(255, 215, 190, 0.2);
+      color: #f5eaff;
+      padding: 0.7rem 2rem;
+      border-radius: 60px;
+      font-weight: 600;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.8rem;
+      cursor: pointer;
+      transition: all 0.25s;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      margin-top: 0.4rem;
+      justify-content: center;
+    }
+
+    .btn-cadastrar:hover {
+      background: rgba(255, 215, 190, 0.20);
+      border-color: #ffcaa5;
+      transform: scale(1.02);
+      box-shadow: 0 8px 28px rgba(255, 150, 100, 0.15);
+    }
+
+    .btn-cadastrar:active {
+      transform: scale(0.96);
+    }
+
+    .btn-cadastrar i {
+      font-size: 1rem;
+    }
+
+    /* ─── TABELA (Página 2) ─── */
+    .table-wrapper {
+      margin-top: 0.5rem;
+      border-radius: 2rem;
+      overflow-x: auto;
+      background: rgba(0, 0, 0, 0.15);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      padding: 0.2rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      min-width: 600px;
+    }
+
+    th {
+      text-align: left;
+      padding: 1rem 0.8rem 0.6rem 0.8rem;
+      font-weight: 500;
+      opacity: 0.6;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 0.7rem;
+      color: #d4c7f0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    td {
+      padding: 0.8rem 0.8rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      color: #eae3ff;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 0.2rem 1rem;
+      border-radius: 60px;
+      font-weight: 500;
+      font-size: 0.75rem;
+      letter-spacing: 0.3px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .status-aprovado {
+      background: rgba(100, 220, 150, 0.15);
+      color: #a0f0b0;
+      border-color: rgba(100, 220, 150, 0.2);
+    }
+
+    .status-recurso {
+      background: rgba(255, 200, 50, 0.15);
+      color: #f5d98a;
+      border-color: rgba(255, 200, 50, 0.2);
+    }
+
+    .status-reprovado {
+      background: rgba(255, 80, 80, 0.15);
+      color: #f59898;
+      border-color: rgba(255, 80, 80, 0.2);
+    }
+
+    .media-destaque {
+      font-weight: 600;
+    }
+
+    .empty-row td {
+      text-align: center;
+      opacity: 0.4;
+      padding: 1.8rem 0;
+      font-style: italic;
+      font-weight: 300;
+    }
+
+    /* ─── RODAPÉ ─── */
+    .footer {
+      margin-top: 2rem;
+      text-align: center;
+      font-size: 0.8rem;
+      opacity: 0.4;
+      color: #b5aad0;
+      border-top: 1px solid rgba(255, 255, 255, 0.03);
+      padding-top: 1.5rem;
+      letter-spacing: 0.5px;
+      font-weight: 300;
+    }
+
+    .footer i {
+      margin: 0 4px;
+      color: #fccf9a;
+    }
+
+    .footer strong {
+      font-weight: 500;
+      color: #d9cff0;
+      opacity: 0.7;
+    }
+
+    #status-msg {
+      font-size: 0.9rem;
+      opacity: 0.7;
+      margin-top: 1rem;
+      text-align: center;
+      transition: 0.2s;
+      color: #d4c7f0;
+      font-weight: 300;
+      letter-spacing: 0.3px;
+    }
+
+    #status-msg i {
+      margin-right: 6px;
+      color: #fccf9c;
+    }
+
+    @media (max-width: 650px) {
+      .glass-card {
+        padding: 1.8rem 1.2rem;
+        border-radius: 2.5rem;
+      }
+      .hero h1 {
+        font-size: 2rem;
+      }
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+        padding: 1rem;
+      }
+      .btn-cadastrar {
+        grid-column: span 2;
+      }
+      table {
+        font-size: 0.8rem;
+        min-width: 450px;
+      }
+      th, td {
+        padding: 0.6rem 0.5rem;
+      }
+      .nav-pages {
+        flex-wrap: wrap;
+      }
+      .btn-page {
+        padding: 0.4rem 1.2rem;
+        font-size: 0.85rem;
+      }
+    }
+
+    @media (max-width: 450px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .btn-cadastrar {
+        grid-column: span 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="glass-card">
+    <canvas id="particles-canvas"></canvas>
+
+    <div class="content">
+      <!-- cabeçalho -->
+      <div class="header">
+        <div class="logo">
+          <i class="fas fa-graduation-cap"></i>
+          <span>leaut</span>
+        </div>
+        <div class="badge">
+          <i class="fas fa-circle" style="color: #b5f0b5; font-size: 0.6rem;"></i>
+          notas · média · status
+        </div>
+      </div>
+
+      <div class="hero">
+        <h1>📊 Gestão de Notas</h1>
+        <p><i class="fas fa-pen-fancy" style="margin-right: 8px;"></i>Cadastre nome, turma, disciplina e as 3 notas. Cálculo automático da média e status.</p>
+      </div>
+
+      <!-- Navegação entre as 2 páginas -->
+      <div class="nav-pages">
+        <button class="btn-page active" data-page="page1" id="btnPage1">
+          <i class="fas fa-plus-circle"></i> 📝 Cadastro
+        </button>
+        <button class="btn-page" data-page="page2" id="btnPage2">
+          <i class="fas fa-list"></i> 📋 Consulta <span class="counter" id="alunoCounter">(0)</span>
+        </button>
+      </div>
+
+      <!-- ============================================ -->
+      <!-- PÁGINA 1: CADASTRO -->
+      <!-- ============================================ -->
+      <div class="page active-page" id="page1">
+        <div class="page-indicator">
+          <i class="fas fa-arrow-left"></i> PÁGINA 1: CADASTRO <i class="fas fa-arrow-right"></i>
+        </div>
+        <div class="form-grid">
+          <div class="input-group">
+            <label><i class="fas fa-user"></i> Nome</label>
+            <input type="text" id="nomeAluno" placeholder="Ex: Ana Silva" />
+          </div>
+          <div class="input-group">
+            <label><i class="fas fa-users"></i> Turma</label>
+            <input type="text" id="turmaAluno" placeholder="Ex: 9ª A" />
+          </div>
+          <div class="input-group">
+            <label><i class="fas fa-book-open"></i> Disciplina</label>
+            <input type="text" id="disciplinaAluno" placeholder="Ex: Matemática" />
+          </div>
+          <div class="input-group">
+            <label><i class="fas fa-1"></i> Nota 1</label>
+            <input type="number" id="nota1" placeholder="0–20" min="0" max="20" step="0.1" />
+          </div>
+          <div class="input-group">
+            <label><i class="fas fa-2"></i> Nota 2</label>
+            <input type="number" id="nota2" placeholder="0–20" min="0" max="20" step="0.1" />
+          </div>
+          <div class="input-group">
+            <label><i class="fas fa-3"></i> Nota 3</label>
+            <input type="number" id="nota3" placeholder="0–20" min="0" max="20" step="0.1" />
+          </div>
+          <button class="btn-cadastrar" id="btnCadastrar">
+            <i class="fas fa-plus-circle"></i> Cadastrar & calcular
+          </button>
+        </div>
+      </div>
+
+      <!-- ============================================ -->
+      <!-- PÁGINA 2: CONSULTA -->
+      <!-- ============================================ -->
+      <div class="page" id="page2">
+        <div class="page-indicator">
+          <i class="fas fa-arrow-left"></i> PÁGINA 2: CONSULTA <i class="fas fa-arrow-right"></i>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Turma</th>
+                <th>Disciplina</th>
+                <th>N1</th>
+                <th>N2</th>
+                <th>N3</th>
+                <th>Média</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaBody">
+              <tr class="empty-row">
+                <td colspan="8"><i class="fas fa-inbox" style="margin-right: 8px;"></i> Nenhum aluno cadastrado ainda</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Feedback -->
+      <div id="status-msg">
+        <i class="fas fa-circle-info"></i> 
+        <span id="msgText">Preencha os campos e clique em "Cadastrar"</span>
+      </div>
+
+      <!-- Rodapé com o nome do autor -->
+      <div class="footer">
+        <i class="fas fa-code"></i> Desenvolvido por <strong>Alves Santiago Amaro Francisco</strong> <i class="fas fa-heart" style="color: #ff9a9e;"></i>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      "use strict";
+
+      // ─── PARTÍCULAS ───
+      const canvas = document.getElementById('particles-canvas');
+      const ctx = canvas.getContext('2d');
+      let width, height;
+      let particles = [];
+      const PARTICLE_COUNT = 70;
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        width = canvas.width;
+        height = canvas.height;
+      }
+
+      class Particle {
+        constructor() { this.reset(); }
+        reset() {
+          this.x = Math.random() * width;
+          this.y = Math.random() * height;
+          this.size = Math.random() * 2.4 + 1;
+          this.speedX = (Math.random() - 0.5) * 0.3;
+          this.speedY = (Math.random() - 0.5) * 0.3;
+          this.opacity = Math.random() * 0.4 + 0.2;
+          this.color = `hsla(${Math.random() * 40 + 310}, 70%, 70%, `;
+        }
+        update() {
+          this.x += this.speedX;
+          this.y += this.speedY;
+          if (this.x < 0 || this.x > width) this.speedX *= -1;
+          if (this.y < 0 || this.y > height) this.speedY *= -1;
+        }
+        draw() {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fillStyle = this.color + this.opacity + ')';
+          ctx.fill();
+          ctx.shadowColor = 'rgba(255, 200, 180, 0.08)';
+          ctx.shadowBlur = 8;
+        }
+      }
+
+      function initParticles() {
+        particles = [];
+        for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(new Particle());
+      }
+
+      function drawParticles() {
+        ctx.clearRect(0, 0, width, height);
+        for (let p of particles) { p.update(); p.draw(); }
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 110) {
+              ctx.beginPath();
+              ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y);
+              ctx.strokeStyle = `rgba(255, 220, 200, ${0.04 * (1 - dist / 110)})`;
+              ctx.lineWidth = 0.5;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(drawParticles);
+      }
+
+      resizeCanvas();
+      initParticles();
+      drawParticles();
+      window.addEventListener('resize', () => { resizeCanvas(); initParticles(); });
+
+      // ─── LÓGICA DO SISTEMA ───
+
+      const btnCadastrar = document.getElementById('btnCadastrar');
+      const tbody = document.getElementById('tabelaBody');
+      const msgText = document.getElementById('msgText');
+      const alunoCounter = document.getElementById('alunoCounter');
+
+      const nomeInput = document.getElementById('nomeAluno');
+      const turmaInput = document.getElementById('turmaAluno');
+      const disciplinaInput = document.getElementById('disciplinaAluno');
+      const nota1Input = document.getElementById('nota1');
+      const nota2Input = document.getElementById('nota2');
+      const nota3Input = document.getElementById('nota3');
+
+      const btnPage1 = document.getElementById('btnPage1');
+      const btnPage2 = document.getElementById('btnPage2');
+      const page1 = document.getElementById('page1');
+      const page2 = document.getElementById('page2');
+
+      let alunos = [];
+
+      // Função para calcular média e status
+      function calcularStatus(nota1, nota2, nota3) {
+        const media = (nota1 + nota2 + nota3) / 3;
+        let status = '', statusClass = '';
+        if (media >= 10 && media <= 20) {
+          status = 'Aprovado';
+          statusClass = 'status-aprovado';
+        } else if (media >= 8 && media < 10) {
+          status = 'Recurso';
+          statusClass = 'status-recurso';
+        } else if (media >= 0 && media < 8) {
+          status = 'Reprovado';
+          statusClass = 'status-reprovado';
+        } else {
+          status = 'Inválido';
+          statusClass = '';
+        }
+        return { media, status, statusClass };
+      }
+
+      // Renderizar tabela
+      function renderizarTabela() {
+        alunoCounter.textContent = `(${alunos.length})`;
+        if (alunos.length === 0) {
+          tbody.innerHTML = `<tr class="empty-row"><td colspan="8"><i class="fas fa-inbox" style="margin-right: 8px;"></i> Nenhum aluno cadastrado ainda</td></tr>`;
+          return;
+        }
+        let html = '';
+        alunos.forEach((aluno) => {
+          const { media, status, statusClass } = calcularStatus(aluno.n1, aluno.n2, aluno.n3);
+          html += `
+            <tr>
+              <td><strong>${aluno.nome}</strong></td>
+              <td>${aluno.turma}</td>
+              <td>${aluno.disciplina}</td>
+              <td>${aluno.n1.toFixed(1)}</td>
+              <td>${aluno.n2.toFixed(1)}</td>
+              <td>${aluno.n3.toFixed(1)}</td>
+              <td class="media-destaque">${media.toFixed(1)}</td>
+              <td><span class="status-badge ${statusClass}">${status}</span></td>
+            </tr>
+          `;
+        });
+        tbody.innerHTML = html;
+      }
+
+      // Limpar campos
+      function limparCampos() {
+        nomeInput.value = '';
+        turmaInput.value = '';
+        disciplinaInput.value = '';
+        nota1Input.value = '';
+        nota2Input.value = '';
+        nota3Input.value = '';
+        nomeInput.focus();
+      }
+
+      // Cadastrar aluno
+      function cadastrarAluno() {
+        const nome = nomeInput.value.trim();
+        const turma = turmaInput.value.trim();
+        const disciplina = disciplinaInput.value.trim();
+        const n1 = parseFloat(nota1Input.value);
+        const n2 = parseFloat(nota2Input.value);
+        const n3 = parseFloat(nota3Input.value);
+
+        if (!nome || !turma || !disciplina) {
+          msgText.innerHTML = `<i class="fas fa-exclamation-triangle" style="color: #f5b87a;"></i> Preencha nome, turma e disciplina.`;
+          return;
+        }
+        if (isNaN(n1) || isNaN(n2) || isNaN(n3) || n1 < 0 || n1 > 20 || n2 < 0 || n2 > 20 || n3 < 0 || n3 > 20) {
+          msgText.innerHTML = `<i class="fas fa-exclamation-triangle" style="color: #f5b87a;"></i> Notas devem ser números entre 0 e 20.`;
+          return;
+        }
+
+        alunos.push({ nome, turma, disciplina, n1, n2, n3 });
+        renderizarTabela();
+
+        const { media, status } = calcularStatus(n1, n2, n3);
+        const emoji = status === 'Aprovado' ? '🎉' : (status === 'Recurso' ? '📖' : '😔');
+        msgText.innerHTML = `<i class="fas fa-check-circle" style="color: #8ae0a0;"></i> ${nome} cadastrado! Média: ${media.toFixed(1)} — ${status} ${emoji}`;
+        limparCampos();
+      }
+
+      // ─── NAVEGAÇÃO ENTRE PÁGINAS ───
+
+      function switchPage(pageId) {
+        // Remove active de todas as páginas e botões
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+        document.querySelectorAll('.btn-page').forEach(b => b.classList.remove('active'));
+        
+        // Ativa a página selecionada
+        document.getElementById(pageId).classList.add('active-page');
+        
+        if (pageId === 'page1') {
+          btnPage1.classList.add('active');
+        } else {
+          btnPage2.classList.add('active');
+          renderizarTabela(); // Atualiza a tabela ao entrar na página 2
+        }
+      }
+
+      btnPage1.addEventListener('click', () => switchPage('page1'));
+      btnPage2.addEventListener('click', () => switchPage('page2'));
+
+      // ─── EVENTOS ───
+
+      btnCadastrar.addEventListener('click', cadastrarAluno);
+
+      // Enter nos campos
+      const inputs = [nomeInput, turmaInput, disciplinaInput, nota1Input, nota2Input, nota3Input];
+      inputs.forEach((input, index) => {
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            if (index === inputs.length - 1) {
+              cadastrarAluno();
+            } else {
+              inputs[index + 1].focus();
+            }
+          }
+        });
+      });
+
+      msgText.innerHTML = `<i class="fas fa-circle-info"></i> Preencha os campos e clique em "Cadastrar"`;
+
+      // ─── DADOS DE EXEMPLO ───
+      alunos.push({ nome: "Ana Clara", turma: "9ª A", disciplina: "Matemática", n1: 15, n2: 18, n3: 16 });
+      alunos.push({ nome: "Bruno Lima", turma: "9ª B", disciplina: "Português", n1: 7, n2: 9, n3: 8 });
+      alunos.push({ nome: "Carla Mendes", turma: "9ª A", disciplina: "Física", n1: 5, n2: 6, n3: 4 });
+      alunos.push({ nome: "Diogo Rocha", turma: "9ª B", disciplina: "Química", n1: 9, n2: 8, n3: 9 });
+      renderizarTabela();
+
+    })();
+  </script>
+</body>
+</html>
